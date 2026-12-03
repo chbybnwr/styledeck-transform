@@ -1,131 +1,120 @@
-test.each([
-  { label: 'merge-class/attr' },
-  { label: 'merge-class/attr-logical' },
-  { label: 'merge-class/attr-runtime' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn({
-    jsxAttributeSchema: 'html-attributes',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
+const cases: {
+  options: Options & {
+    isHoistingStaticStyles?: boolean
+  }
+  fixtures: string[]
+}[] = [
+  {
+    options: {
+      jsxAttributeSchema: 'html-attributes',
+    },
+    fixtures: [
+      'merge-class/attr',
+      'merge-class/attr-logical',
+      'merge-class/attr-runtime',
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'html-attributes',
+    },
+    fixtures: [
+      'merge-class-spread/attr',
+      'merge-class-spread/attr-logical',
+      'merge-class-spread/attr-runtime',
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+    },
+    fixtures: [
+      'merge-class/prop',
+      'merge-class/prop-logical',
+      'merge-class/prop-runtime',
+      'merge-class/prop-with-dynamic-class',
+      'merge-class/prop-runtime-with-dynamic-class',
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+    },
+    fixtures: [
+      'merge-class-spread/prop',
+      'merge-class-spread/prop-logical',
+      // 'merge-class-spread/prop-runtime',
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'html-attributes',
+    },
+    fixtures: [
+      'swap-attrs/standalone',
+      'swap-attrs/merged',
+      //
+    ],
+  },
+  {
+    options: {
+      isHoistingStaticStyles: true,
+    },
+    fixtures: [
+      'hoist-static/single',
+      'hoist-static/multiple',
+      'hoist-static/mixed',
+    ],
+  },
+]
 
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
+test.each(
+  cases.flatMap(({ options, fixtures }) =>
+    fixtures.map((fixture) => ({ options, fixture })),
+  ),
+)('$label', async ({ options, fixture }) => {
+  const transform = createPostProcessFn(options)
+
+  const source = await readFile(
+    new URL(`fixtures/${fixture}/source.tsx`, import.meta.url),
+    {
+      encoding: 'utf8',
+    },
+  )
+
+  const result = await (async () => {
+    let x
+
+    x = transform(source)
+    x = x?.code ?? ''
+    x = await format(x)
+
+    return x
+  })()
+
+  const target = new URL(`fixtures/${fixture}/target.tsx`, import.meta.url)
+    .pathname
+
+  await expect(result).toMatchFileSnapshot(target)
 })
 
 test.each([
-  { label: 'merge-class-spread/attr' },
-  { label: 'merge-class-spread/attr-logical' },
-  { label: 'merge-class-spread/attr-runtime' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn({
-    jsxAttributeSchema: 'html-attributes',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'merge-class/prop' },
-  { label: 'merge-class/prop-logical' },
-  { label: 'merge-class/prop-runtime' },
-  { label: 'merge-class/prop-with-dynamic-class' },
-  { label: 'merge-class/prop-runtime-with-dynamic-class' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn({
-    jsxAttributeSchema: 'dom-properties',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'merge-class-spread/prop' },
-  { label: 'merge-class-spread/prop-logical' },
-  // { label: 'merge-class-spread/prop-runtime' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn({
-    jsxAttributeSchema: 'dom-properties',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'merge-class/skip/no-relevant-props' },
-  //
-])('$label', async ({ label }) => {
+  { fixture: 'merge-class/skip/no-relevant-props' },
+  { fixture: 'hoist-static/skip/logical' },
+  { fixture: 'hoist-static/skip/dynamic' },
+])('$label', async ({ fixture }) => {
   const transform = createPostProcessFn()
-  const id = new URL(`fixtures/${label}.tsx`, import.meta.url).pathname
+  const id = new URL(`fixtures/${fixture}.tsx`, import.meta.url).pathname
   const code = await readFile(id, { encoding: 'utf8' })
   const result = transform(code)
 
   expect(result).toBeNull()
 })
 
-test.fails.each([
-  { label: 'hoist-static/single' },
-  { label: 'hoist-static/multiple' },
-  { label: 'hoist-static/mixed' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn()
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'hoist-static/skip/logical' },
-  { label: 'hoist-static/skip/dynamic' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn()
-  const id = new URL(`fixtures/${label}.tsx`, import.meta.url).pathname
-  const code = await readFile(id, { encoding: 'utf8' })
-  const result = transform(code)
-
-  expect(result).toBeNull()
-})
-
-test.each([
-  { label: 'swap-attrs/standalone' },
-  { label: 'swap-attrs/merged' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPostProcessFn({
-    jsxAttributeSchema: 'html-attributes',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-const fixtureLoader = createFixtureLoader({
-  baseUrl: import.meta.url,
-})
-
-import { createFixtureLoader } from '#/test/utils/fixture-loader'
 import { createPostProcessFn } from '#/transformers/post-process'
 import { expect } from 'vitest'
 import { format } from '#/test/utils/formatter'
+import type { Options } from '#/options.js'
 import { readFile } from 'node:fs/promises'
 import { test } from 'vitest'
 //

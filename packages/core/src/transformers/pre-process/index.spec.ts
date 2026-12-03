@@ -1,32 +1,123 @@
-test.each([
-  { label: 'extract/on-element' },
-  { label: 'extract/on-element-with-array' },
-  { label: 'extract/conditional' },
-  { label: 'extract/conditional-named' },
-  { label: 'extract/conditional-mixed' },
-  { label: 'extract/conditional-short-circuit-literal' },
-  { label: 'extract/contextual' },
-  { label: 'extract/custom-properties' },
-  { label: 'extract/dynamic' },
-  { label: 'extract/dynamic-deep' },
-  { label: 'extract/on-component' },
-  { label: 'extract/on-component-with-array' },
-  { label: 'extract/on-component-with-parts' },
-  { label: 'extract/stylex-vars' },
-  { label: 'extract/pseudo-element' },
-  { label: 'extract/nested' },
-  { label: 'extract/nested-short-circuit-literal' },
-  { label: 'extract/on-macro' },
-  { label: 'extract/on-macro-multiple' },
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({
-    jsxAttributeSchema: 'dom-properties',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
+const cases: { options: Options; fixtures: string[] }[] = [
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+    },
+    fixtures: [
+      'extract/on-element',
+      'extract/on-element-with-array',
+      'extract/conditional',
+      'extract/conditional-named',
+      'extract/conditional-mixed',
+      'extract/conditional-short-circuit-literal',
+      'extract/contextual',
+      'extract/custom-properties',
+      'extract/dynamic',
+      'extract/dynamic-deep',
+      'extract/on-component',
+      'extract/on-component-with-array',
+      'extract/on-component-with-parts',
+      'extract/stylex-vars',
+      'extract/pseudo-element',
+      'extract/nested',
+      'extract/nested-short-circuit-literal',
+      'extract/on-macro',
+      'extract/on-macro-multiple',
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+      unstyledComponentModules: ['#/test/fixtures/unstyled'],
+    },
+    fixtures: [
+      'extract/on-unstyled-component',
+      'extract/on-unstyled-component-aliased',
+      'extract/on-unstyled-component-namespaced',
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+      unstyledComponentModules: ['#/test/fixtures/unstyled/*'],
+    },
+    fixtures: [
+      'extract/on-unstyled-component-from-module-glob',
+      //
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'html-attributes',
+    },
+    fixtures: [
+      'reserve-class/attr',
+      //
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+    },
+    fixtures: [
+      'reserve-class/prop',
+      //
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'html-attributes',
+    },
+    fixtures: [
+      'mark-spread/attr',
+      //
+    ],
+  },
+  {
+    options: {
+      jsxAttributeSchema: 'dom-properties',
+    },
+    fixtures: ['mark-spread/prop'],
+  },
+  {
+    options: { jsxAttributeSchema: 'dom-properties' },
+    fixtures: [
+      'selector/on-element',
+      'selector/with-marker',
+      'selector/with-default-marker',
+      'selector/with-marker-only',
+    ],
+  },
+]
 
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
+test.each(
+  cases.flatMap(({ options, fixtures }) =>
+    fixtures.map((fixture) => ({ options, fixture })),
+  ),
+)('$label', async ({ options, fixture }) => {
+  const transform = createPreProcessFn(options)
+
+  const source = await readFile(
+    new URL(`fixtures/${fixture}/source.tsx`, import.meta.url),
+    {
+      encoding: 'utf8',
+    },
+  )
+
+  const result = await (async () => {
+    let x
+
+    x = transform(source)
+    x = x?.code ?? ''
+    x = await format(x)
+
+    return x
+  })()
+
+  const target = new URL(`fixtures/${fixture}/target.tsx`, import.meta.url)
+    .pathname
+
+  await expect(result).toMatchFileSnapshot(target)
 })
 
 test.each([
@@ -41,157 +132,51 @@ test.each([
   expect(result).toBeNull()
 })
 
-test.each([
-  { label: 'extract/on-unstyled-component' },
-  { label: 'extract/on-unstyled-component-aliased' },
-  { label: 'extract/on-unstyled-component-namespaced' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({
-    jsxAttributeSchema: 'dom-properties',
-    unstyledComponentModules: ['#/test/fixtures/unstyled'],
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
+const errorCases: { error: RegExp; fixtures: string[] }[] = [
+  {
+    error: /Spread elements in style objects are not supported/u,
+    fixtures: [
+      'error/top-level-spread-element',
+      'error/nested-spread-element',
+      //
+    ],
+  },
+  {
+    error: /Dynamic style function body must be an expression/u,
+    fixtures: [
+      'error/top-level-arrow-function-with-block',
+      'error/nested-arrow-function-with-block',
+      'error/top-level-non-arrow-function',
+      'error/nested-non-arrow-function',
+      'error/top-level-object-method',
+      'error/nested-object-method',
+    ],
+  },
+  {
+    error: /Conditional ternary arguments can not be object literals/u,
+    fixtures: [
+      'error/conditional-ternary-literal',
+      'error/nested-ternary-literal',
+    ],
+  },
+]
 
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'extract/on-unstyled-component-from-module-glob' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({
-    jsxAttributeSchema: 'dom-properties',
-    unstyledComponentModules: ['#/test/fixtures/unstyled/*'],
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'error/top-level-spread-element' },
-  { label: 'error/nested-spread-element' },
-])('$label', async ({ label }) => {
+test.each(
+  errorCases.flatMap(({ error, fixtures }) =>
+    fixtures.map((fixture) => ({ error, fixture })),
+  ),
+)('$label', async ({ error, fixture }) => {
   const transform = createPreProcessFn()
-  const id = new URL(`fixtures/${label}.tsx`, import.meta.url).pathname
+  const id = new URL(`fixtures/${fixture}.tsx`, import.meta.url).pathname
   const code = await readFile(id, { encoding: 'utf8' })
 
-  expect(() => transform(code)).toThrow(
-    /Spread elements in style objects are not supported/u,
-  )
+  expect(() => transform(code)).toThrow(error)
 })
 
-test.each([
-  { label: 'error/top-level-arrow-function-with-block' },
-  { label: 'error/nested-arrow-function-with-block' },
-  { label: 'error/top-level-non-arrow-function' },
-  { label: 'error/nested-non-arrow-function' },
-  { label: 'error/top-level-object-method' },
-  { label: 'error/nested-object-method' },
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn()
-  const id = new URL(`fixtures/${label}.tsx`, import.meta.url).pathname
-  const code = await readFile(id, { encoding: 'utf8' })
-
-  expect(() => transform(code)).toThrow(
-    /Dynamic style function body must be an expression/u,
-  )
-})
-
-test.each([
-  { label: 'error/conditional-ternary-literal' },
-  { label: 'error/nested-ternary-literal' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn()
-  const id = new URL(`fixtures/${label}.tsx`, import.meta.url).pathname
-  const code = await readFile(id, { encoding: 'utf8' })
-
-  expect(() => transform(code)).toThrow(
-    /Conditional ternary arguments can not be object literals/u,
-  )
-})
-
-test.each([
-  { label: 'reserve-class/attr' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({
-    jsxAttributeSchema: 'html-attributes',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'reserve-class/prop' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({ jsxAttributeSchema: 'dom-properties' })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'mark-spread/attr' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({
-    jsxAttributeSchema: 'html-attributes',
-  })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'mark-spread/prop' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({ jsxAttributeSchema: 'dom-properties' })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-test.each([
-  { label: 'selector/on-element' },
-  { label: 'selector/with-marker' },
-  { label: 'selector/with-default-marker' },
-  { label: 'selector/with-marker-only' },
-  //
-])('$label', async ({ label }) => {
-  const transform = createPreProcessFn({ jsxAttributeSchema: 'dom-properties' })
-  const { source, target } = await fixtureLoader.load(label)
-  const result = transform(source)
-
-  expect.assert(result != null)
-  expect(await format(result.code)).toBe(target)
-})
-
-const fixtureLoader = createFixtureLoader({
-  baseUrl: import.meta.url,
-})
-
-import { createFixtureLoader } from '#/test/utils/fixture-loader'
 import { createPreProcessFn } from '#/transformers/pre-process'
 import { expect } from 'vitest'
 import { format } from '#/test/utils/formatter'
+import type { Options } from '#/options.js'
 import { readFile } from 'node:fs/promises'
 import { test } from 'vitest'
 //
