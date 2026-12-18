@@ -71,7 +71,7 @@
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "solarwindcss": "file:modules/solarwindcss-0.38.10.tgz",
-    "styledeck": "~0.10.25",
+    "styledeck": "file:modules/styledeck-0.11.25.tgz",
     "tsdown": "~0.22.14",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.76.0",
