@@ -7,11 +7,11 @@ const styleDeck = (() => {
     },
   })
 
-  return [textSize.xl, style_5_3._]
+  return [text.xl, style_5_3._]
 })()
 
 import type { StyleDeck } from 'styledeck'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //
 
 import { create as __stylex_create } from '@stylexjs/stylex'

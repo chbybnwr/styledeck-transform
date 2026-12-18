@@ -1,7 +1,7 @@
 export { styleDeck }
 
 const styleDeck = defineStyleDeck([
-  textSize.xl,
+  text.xl,
   {
     color: 'red',
   },
@@ -9,5 +9,5 @@ const styleDeck = defineStyleDeck([
 
 import { defineStyleDeck } from 'styledeck'
 import type { StyleDeck } from 'styledeck'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //

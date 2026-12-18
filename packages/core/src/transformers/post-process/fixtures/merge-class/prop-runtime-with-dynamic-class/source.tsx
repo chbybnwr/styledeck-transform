@@ -5,11 +5,11 @@ function Component(className: string) {
     <div
       data-styledeck-class={className}
       data-styledeck
-      {...stylexProps(textSize.xl)}
+      {...stylexProps(text.xl)}
     />
   )
 }
 
 import { props as stylexProps } from '@stylexjs/stylex'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //

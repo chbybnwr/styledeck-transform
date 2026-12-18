@@ -1,7 +1,7 @@
 export { Example }
 
 function Example() {
-  return <Component styleDeck={[textSize.xl, styles.foo('red')]} />
+  return <Component styleDeck={[text.xl, styles.foo('red')]} />
 }
 
 const styles = create({
@@ -12,5 +12,5 @@ const styles = create({
 
 import { Component } from '#/test/fixtures/component'
 import { create } from '@stylexjs/stylex'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //

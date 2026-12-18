@@ -7,14 +7,14 @@ function Component(props: object) {
         {
           ...props,
         },
-        stylexProps(textSize.xl),
+        stylexProps(text.xl),
       )}
     />
   )
 }
 
 import { props as stylexProps } from '@stylexjs/stylex'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //
 
 import { '~mergeProps' as __styledeck_mergeProps } from 'styledeck'

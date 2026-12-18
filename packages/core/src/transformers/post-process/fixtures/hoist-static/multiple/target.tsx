@@ -8,10 +8,9 @@ function Example() {
 
 import { antialiased } from 'solarwindcss'
 import { Component } from '#/test/fixtures/component'
-import { font } from 'solarwindcss'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //
 
-const styleDeck_6_18 = [textSize.xl, font.mono, antialiased]
+const styleDeck_6_18 = [text.xl, antialiased]
 
-const styleDeck_7_23 = [textSize.xl, font.mono, antialiased]
+const styleDeck_7_23 = [text.xl, antialiased]

@@ -2,15 +2,11 @@ export { Example }
 
 function Example() {
   return (
-    <Component
-      styleDeck={textSize.xl}
-      labelStyleDeck={[textSize.xl, font.mono, antialiased]}
-    />
+    <Component styleDeck={text.xl} labelStyleDeck={[text.xl, antialiased]} />
   )
 }
 
 import { antialiased } from 'solarwindcss'
 import { Component } from '#/test/fixtures/component'
-import { font } from 'solarwindcss'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //

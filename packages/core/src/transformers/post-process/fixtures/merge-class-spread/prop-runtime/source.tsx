@@ -6,11 +6,11 @@ function Component(props: object) {
       data-styledeck-spread
       {...props}
       data-styledeck
-      {...stylexProps(textSize.xl)}
+      {...stylexProps(text.xl)}
     />
   )
 }
 
 import { props as stylexProps } from '@stylexjs/stylex'
-import { textSize } from 'solarwindcss'
+import { text } from 'solarwindcss'
 //
