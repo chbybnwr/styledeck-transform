@@ -5,7 +5,9 @@ export {}
 
 declare module 'styledeck' {
   interface CSSProperties extends CommonCSSProperties {
+    // eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type
     [key: CompiledCSSVar<unknown>]: NonNullable<unknown>
+    // eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type
     [key: `--${string}`]: NonNullable<unknown>
   }
 
