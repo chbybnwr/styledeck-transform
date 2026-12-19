@@ -379,8 +379,8 @@ importers:
         specifier: file:modules/styledeck-0.11.25.tgz
         version: file:packages/core/modules/styledeck-0.11.25.tgz(@stylexjs/stylex@0.19.2)
       tsdown:
-        specifier: ~0.22.14
-        version: 0.22.14(@typescript/typescript6@6.0.2)
+        specifier: ~0.23.10
+        version: 0.23.10(@typescript/typescript6@6.0.2)
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
