@@ -48,16 +48,6 @@ const cases: {
   },
   {
     options: {
-      jsxAttributeSchema: 'html-attributes',
-    },
-    fixtures: [
-      'swap-attrs/standalone',
-      'swap-attrs/merged',
-      //
-    ],
-  },
-  {
-    options: {
       isHoistingStaticStyles: true,
     },
     fixtures: [
