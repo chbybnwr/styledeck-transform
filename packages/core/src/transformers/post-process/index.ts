@@ -278,7 +278,6 @@ const createPostProcessFn = (
 import { getJSXAttributeSchema } from '#/jsx-attribute-schema.js'
 import { isArrayExpression } from '@babel/types'
 import { isIdentifier } from '@babel/types'
-import { isImportSpecifier } from '@babel/types'
 import { isJSXAttribute } from '@babel/types'
 import { isJSXExpressionContainer } from '@babel/types'
 import { isJSXIdentifier } from '@babel/types'
